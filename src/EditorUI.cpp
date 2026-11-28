@@ -1,5 +1,6 @@
 #include <Geode/modify/EditorUI.hpp>
 #include "LevelEditorLayer.hpp"
+#include "AudioVars.hpp"
 
 using namespace geode::prelude;
 
@@ -35,7 +36,7 @@ class $modify(MyEditorUI, EditorUI) {
 
     void updateAudioEffects() {
         const auto fields = modify_cast<MyLevelEditorLayer*>(this->m_editorLayer)->m_fields.self();
-        if (!fields->m_AEL || !fields->m_AEL->m_unk1c0) return;
+        if (!fields->m_AEL || !getAudioVars(fields->m_AEL)) return;
 
         auto songOffset = 0.0f;
         if (this->m_editorLayer->m_startPosObject && this->m_editorLayer->m_playbackMode == PlaybackMode::Playing) {
@@ -47,15 +48,19 @@ class $modify(MyEditorUI, EditorUI) {
         fields->m_AEL->resetAudioVars();
         fields->m_AEL->m_timeElapsed = songOffset;
 
+        // NOTE: resetAudioVars bisa membuat array baru, jadi ambil ulang setelahnya
+        const auto audioVars = getAudioVars(fields->m_AEL);
+        if (!audioVars) return;
+
         // NOTE: Pulsing using AEL will be out of sync if playback
         // isn't started from the beginning, so the 
         // skipped audio vars must be removed manually
-        while (fields->m_AEL->m_unk1c0->count() >= 2) {
-            const auto t = static_cast<CCString*>(fields->m_AEL->m_unk1c0->objectAtIndex(0))->floatValue();
+        while (audioVars->count() >= 2) {
+            const auto t = static_cast<CCString*>(audioVars->objectAtIndex(0))->floatValue();
             if (t >= songOffset) break;
 
-            fields->m_AEL->m_unk1c0->removeObjectAtIndex(0, true);
-            fields->m_AEL->m_unk1c0->removeObjectAtIndex(0, true);
+            audioVars->removeObjectAtIndex(0, true);
+            audioVars->removeObjectAtIndex(0, true);
         }
     }
 };
