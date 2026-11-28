@@ -5,6 +5,7 @@
 #include <Geode/modify/CustomizeObjectLayer.hpp>
 #include "LevelEditorLayer.hpp"
 #include "RodGameObject.hpp"
+#include "AudioVars.hpp"
 
 using namespace geode::prelude;
 
@@ -21,18 +22,19 @@ class $modify(AudioEffectsLayer) {
 	void audioStep(float dt) {
 		this->m_timeElapsed += dt;
 
-        if (!this->m_unk1c0 || this->m_unk1c0->count() == 0)
+        const auto audioVars = getAudioVars(this);
+        if (!audioVars || audioVars->count() == 0)
             return;
 
-        if (static_cast<CCString*>(this->m_unk1c0->objectAtIndex(0))->floatValue() >= this->m_timeElapsed)
+        if (static_cast<CCString*>(audioVars->objectAtIndex(0))->floatValue() >= this->m_timeElapsed)
             return;
 
         if (const auto playLayer = PlayLayer::get())
             if (playLayer->m_isPracticeMode) return;
         
-        const auto effect = static_cast<CCString*>(this->m_unk1c0->objectAtIndex(1))->floatValue();
-        this->m_unk1c0->removeObjectAtIndex(0, true);
-        this->m_unk1c0->removeObjectAtIndex(0, true);
+        const auto effect = static_cast<CCString*>(audioVars->objectAtIndex(1))->floatValue();
+        audioVars->removeObjectAtIndex(0, true);
+        audioVars->removeObjectAtIndex(0, true);
         this->triggerEffect(effect);
 	}
 };
